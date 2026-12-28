@@ -58,7 +58,7 @@ const entries = posts.map(({id, data}) => ({
     </ul>
     <p id="no-match" role="status" hidden>没有匹配的文章，换个关键词试试。</p>
   </main>
-  <footer>© {new Date().getFullYear()} PAI's Somewhere Between　·　<a href="mailto:cathy.yang.me@gmail.com">联系我</a></footer>
+  <footer>© {Math.max(2027, new Date().getFullYear())} PAI's Somewhere Between　·　<a href="mailto:cathy.yang.me@gmail.com">联系我</a></footer>
   <script is:inline>
     (() => {
       const toggle = document.querySelector('nav button');
