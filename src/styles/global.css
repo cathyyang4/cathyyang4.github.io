@@ -5,6 +5,7 @@
  */
 
 :root {
+	--latin-fonts: "Aptos", Arial;
 	--accent: #2337ff;
 	--accent-dark: #000d8a;
 	--black: 15, 18, 25;
@@ -17,7 +18,7 @@
 		0 16px 32px rgba(var(--gray), 33%);
 }
 body {
-	font-family: "Baskerville Old Face", "STZhongsong", "华文中宋", serif;
+	font-family: var(--latin-fonts), "STZhongsong", "华文中宋", "Songti SC", STSong, "Noto Serif CJK SC", serif;
 	margin: 0;
 	padding: 0;
 	text-align: left;
@@ -28,6 +29,9 @@ body {
 	color: rgb(var(--gray-dark));
 	font-size: 20px;
 	line-height: 1.7;
+}
+button, input, select, textarea {
+	font-family: inherit;
 }
 main {
 	width: 720px;

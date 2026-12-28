@@ -1,61 +1,28 @@
 ---
 import { SITE_TITLE } from '../consts';
-import HeaderLink from './HeaderLink.astro';
+const section = Astro.url.pathname.split('/')[1];
 ---
-
 <header>
-	<nav>
-		<h2><a href="/">{SITE_TITLE}</a></h2>
-		<div class="internal-links">
-  <HeaderLink href="/">Posts</HeaderLink>
-  <HeaderLink href="/search/">Search</HeaderLink>
-  <HeaderLink href="/about/">Me</HeaderLink>
-</div>
-		<div class="social-links">
-<a href="mailto:cathy.yang.me@gmail.com" aria-label="Email">
-  ✉ Gmail
-</a>
-		</div>
-	</nav>
+  <nav aria-label="主导航">
+    <a class="brand" href="/" lang="en"><span aria-hidden="true">✦</span> {SITE_TITLE}</a>
+    <a href="/">文章</a>
+    <a href="/about/" aria-current={section === 'about' ? 'page' : undefined}>关于</a>
+    <a href="/search/" aria-current={section === 'search' ? 'page' : undefined}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M16 16L22 22"/></svg>搜索
+    </a>
+  </nav>
 </header>
 <style>
-	header {
-		margin: 0;
-		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
-	}
-	h2 {
-		margin: 0;
-		font-size: 1em;
-	}
-
-	h2 a,
-	h2 a.active {
-		text-decoration: none;
-	}
-	nav {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-	nav a {
-		padding: 1em 0.5em;
-		color: var(--black);
-		border-bottom: 4px solid transparent;
-		text-decoration: none;
-	}
-	nav a.active {
-		text-decoration: none;
-		border-bottom-color: var(--accent);
-	}
-	.social-links,
-	.social-links a {
-		display: flex;
-	}
-	@media (max-width: 720px) {
-		.social-links {
-			display: none;
-		}
-	}
+  nav, a {display:flex; align-items:center;}
+  nav {padding:clamp(12px,1.6vw,26px) 4%; gap:clamp(14px,3.6vw,56px); font-size:clamp(16px,1.45vw,22px);}
+  a {gap:.42em; min-height:44px; text-decoration:none; color:inherit; white-space:nowrap;}
+  .brand {margin-right:auto; font-size:1.12em;}
+  .brand span {color:#664879;}
+  svg {width:1.1em; stroke:currentColor; stroke-width:1.55; fill:none; stroke-linecap:round;}
+  [aria-current] {text-decoration:underline; text-underline-offset:.42em; text-decoration-thickness:1px;}
+  @media(max-width:520px) {
+    nav {font-size:15px; gap:3.5vw;}
+    .brand {font-size:clamp(14px,3.85vw,17px);}
+  }
+  @media(max-width:365px) { .brand span, svg {display:none;} }
 </style>

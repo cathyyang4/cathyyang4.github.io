@@ -1,128 +1,149 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { getCollection } from 'astro:content';
-import FormattedDate from '../components/FormattedDate.astro';
-const posts = (await getCollection('blog')).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+
+const posts = (await getCollection('blog')).sort((a,b) =>
+  b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
+const star = 'M16 2 Q17 15 27 16 Q17 17 16 30 Q15 17 5 16 Q15 15 16 2 Z M33 19 Q34 25 39 26 Q34 27 33 33 Q32 27 27 26 Q32 25 33 19 Z';
+// Use the stable post number so adding an essay keeps older illustrations intact.
+const icons: Record<string, string> = {
+  '005': star,
+  '004': 'M1 32 12 26 15 13H29L32 25 43 32 M9 32 18 26V22H25V26L34 32 M14 13V6H18V9H21V6H24V9H27V6H30V13Z M13 16H31 M4 27 10 24 13 20 M31 21 36 26 40 27',
+  '003': 'M22 5V31 M12 32H32 M16 30H28 M5 11Q14 12 22 7Q31 12 39 11 M10 12 3 24H17Z M34 12 27 24H41Z M3 24Q10 32 17 24 M27 24Q34 32 41 24 M22 2 24 5 22 8 20 5Z',
+  '002': 'M1 29 14 14 18 18 M6 30 23 7 41 29 M26 26 34 16 44 28 M16 17 21 14 23 17 25 13 30 18 M13 30 22 20 M22 30 27 25',
+  '001': 'M22 14C13 5 0 1 4 13Q6 20 14 21C0 30 18 39 22 23C26 39 44 30 30 21Q38 20 40 13C44 1 31 5 22 14Z M22 12V26 M22 15Q21 9 16 5 M22 15Q23 9 28 5 M5 9 22 21 39 9 M14 21 22 20 30 21 M13 30 22 21 31 30',
+};
+const entries = posts.map(({id, data}) => ({
+  title: data.title, summary: data.description, href: '/blog/' + id + '/',
+  date: data.pubDate.toISOString().slice(0,10), icon: icons[id.slice(0,3)] ?? star
+}));
 ---
-
 <!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1> Cari.Y's Log </h1>
-		<p class="intro">
-		 I'm documenting my learning notes in this blog Since 2026. 
-		</p>
-		
-		<section class="post-list">
-		{
-			posts.map((post) => (
-				<article class="post-card">
-				<a href={`/blog/${post.id.replace(/\.mdx?$/, '')}/`} class="post-link">
-				<h2>{post.data.title}</h2>
-				</a>
-
-          <p class="post-description">{post.data.description}</p>
-
-          <p class="post-meta">
-            Cathy YANG · <FormattedDate date={post.data.pubDate} />
-          </p>
-        </article>
-      ))
-    }
-  </section>
-</main>
-<Footer />
+<html lang="zh-CN">
+<head>
+  <BaseHead title="PAI's Somewhere Between" description="Between history and imagination, reason and wonder." />
+</head>
+<body>
+  <header>
+    <nav aria-label="主导航">
+      <a class="brand" href="./"><span aria-hidden="true">✦</span> Welcome Muggles</a>
+      <a href="#essays" aria-current="page">文章</a>
+      <a href="/about/">关于</a>
+      <button type="button" aria-expanded="false" aria-controls="filter">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="M16 16L22 22"/></svg>搜索
+      </button>
+    </nav>
+    <div class="headline" lang="en">
+      <h1><span>PAI's</span> Somewhere Between</h1>
+      <p><em>Between history and imagination, reason and wonder.</em></p>
+    </div>
+  </header>
+  <main id="essays">
+    <h2>最近文章 <small lang="en">Latest Essays</small></h2>
+    <div id="filter" hidden>
+      <input aria-label="搜索文章标题或摘要" type="search" placeholder="搜索文章标题或摘要…" />
+      <button type="button">关闭</button>
+    </div>
+    <ul>
+      {entries.map(entry => (
+        <li data-summary={entry.summary}>
+          <a href={entry.href}>
+            <svg aria-hidden="true" viewBox="0 0 44 36"><path d={entry.icon}/></svg>
+            <span>{entry.title}</span>
+            <time datetime={entry.date}>{entry.date.replaceAll('-', '.')}</time>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p id="no-match" role="status" hidden>没有匹配的文章，换个关键词试试。</p>
+  </main>
+  <footer>© {new Date().getFullYear()} PAI's Somewhere Between　·　<a href="mailto:cathy.yang.me@gmail.com">联系我</a></footer>
+  <script is:inline>
+    (() => {
+      const toggle = document.querySelector('nav button');
+      const box = document.querySelector('#filter');
+      const input = box.querySelector('input');
+      const rows = Array.from(document.querySelectorAll('#essays li'));
+      function match() {
+        const term = input.value.trim().toLowerCase();
+        for (const row of rows) {
+          row.hidden = !(row.textContent + ' ' + row.dataset.summary).toLowerCase().includes(term);
+        }
+        document.getElementById('no-match').hidden = rows.some(row => !row.hidden);
+      }
+      function show(open) {
+        box.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) {
+          input.focus({preventScroll:true});
+          box.scrollIntoView({block:'nearest'});
+        } else {
+          input.value = '';
+          match();
+          toggle.focus();
+        }
+      }
+      toggle.onclick = () => show(box.hidden);
+      box.querySelector('button').onclick = () => show(false);
+      input.oninput = match;
+      input.onkeydown = e => { if (e.key === 'Escape') show(false); };
+    })();
+  </script>
 </body>
 </html>
-
 <style>
-.post-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  margin-top: 3rem;
-}
-
-.post-card {
-  position: relative;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 1.75rem 2rem;
-
-  background: rgb(var(--white));
-  border: 1px solid rgba(var(--black), 0.14);
-  border-radius: 20px;
-
-  box-shadow: none;
-
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.post-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(var(--accent), 0.5);
-  background: rgba(var(--accent), 0.04);
-  box-shadow: none;
-}
-
-.post-link {
-  display: block;
-  text-decoration: none;
-  color: rgb(var(--black));
-}
-
-.post-card h2 {
-  margin: 0;
-  font-size: 2rem;
-  line-height: 1.2;
-  color: rgb(var(--black));
-}
-
-.post-card h2:hover {
-  color: rgb(var(--accent));
-}
-
-.post-description {
-  margin-top: 1rem;
-  margin-bottom: 0;
-  color: rgb(var(--black));
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
-.post-meta {
-  margin-top: 1.25rem;
-  margin-bottom: 0;
-  font-size: 0.85rem;
-  color: rgb(var(--gray));
-}
-
-@media (max-width: 720px) {
-  .post-list {
-    gap: 1.25rem;
-    margin-top: 2rem;
+  body {
+    margin:0; color:#241535; background:#fffbfb;
+    font-family: var(--latin-fonts), 'Songti SC', STSong, 'Noto Serif CJK SC', serif;
+    font-size: clamp(17px,1.65vw,25px);
+    line-height: 1.5;
   }
-
-  .post-card {
-    padding: 1.25rem;
-    border-radius: 16px;
+  a,button { color:inherit; text-decoration:none; }
+  button { font:inherit; border:0; padding:0; background:none; cursor:pointer; }
+  :is(a,button):hover { color:#754881; }
+  :focus-visible { outline:2px solid #774c90; outline-offset:4px; }
+  header {
+    height:clamp(360px,40vw,710px); position:relative;
+    background:linear-gradient(transparent 82%,#fffbfb 100%),url('/cari-dawn.png') center/100% 100% no-repeat;
   }
-
-  .post-card h2 {
-    font-size: 1.5rem;
+  nav {display:flex; gap:4vw; align-items:center; padding:1.35vw 3.8vw 0;}
+  nav a,nav button {min-height:40px; display:flex; align-items:center; gap:.45em;}
+  .brand { margin-right:auto; font-size:1.1em; white-space:nowrap; }
+  [aria-current] { text-decoration:underline; text-underline-offset:.38em; text-decoration-thickness:1px; }
+  svg { stroke:currentColor; fill:none; stroke-width:1.15; stroke-linecap:round; stroke-linejoin:round; }
+  button svg { width:1.05em; stroke-width:1.65; }
+  .headline { position:absolute; top:39%; width:100%; transform:translateY(-50%); text-align:center; }
+  h1 { font-family:inherit; font-weight:400; font-size:min(6.15vw,110px); line-height:1.12; letter-spacing:-.035em; margin:0; color:#31113c; text-wrap:balance; }
+  .headline p { font-size:clamp(17px,1.85vw,32px); line-height:1.3; letter-spacing:.015em; max-width:90%; margin:.6em auto 0; text-wrap:balance; }
+  main { width:87.5%; max-width:1280px; padding:0; margin:auto; }
+  h2 { color:inherit; font-size:clamp(25px,2.65vw,40px); font-weight:600; line-height:1.4; margin:0 0 .43em; }
+  small { display:inline-block; font-size:.48em; letter-spacing:.22em; color:#55426f; font-weight:400; vertical-align:middle; margin-left:.8em; text-transform:uppercase; }
+  ul { list-style:none; margin:0; padding:0; }
+  li {border-top:1px solid #cdbde1;}
+  li a { display:grid; grid-template-columns:8.5% 1fr auto; align-items:center; gap:1%; padding:.58em 1.1% .58em 0; font-size:clamp(18px,1.96vw,29px); line-height:1.45; }
+  li a:hover { background:#f5edf788; }
+  li svg { width:55%; justify-self:center; color:#66517f; stroke-width:1; }
+  time { font-size:.78em; font-variant-numeric:tabular-nums; letter-spacing:.095em; color:#48365f; }
+  #filter:not([hidden]) { display:flex; align-items:center; gap:1em; margin-bottom:1em; font-size:18px; }
+  input { min-width:0; flex:1; padding:.6em .8em; border:1px solid #beaaca; background:#fff; font:inherit; color:inherit; }
+  footer {text-align:center; color:#675575; font-size:15px; padding:3em 0 2em;}
+  @media (max-width:800px) {
+    header { height:clamp(305px,55vw,390px); background-size:100% 100%, max(100%,580px) 100%; }
+    nav { padding:10px 4% 0; gap:4vw; font-size:15px; }
+    .brand {font-size:clamp(14px,3.8vw,18px);gap:.3em;}
+    h1 { font-size:7.4vw; }
+    .headline {top:43%;}
+    .headline p {font-size:clamp(16px,2.6vw,20px);}
+    main {width:90%;}
+    li a {grid-template-columns:37px 1fr;column-gap:12px;row-gap:3px;padding:.78em 0;}
+    li svg {width:33px;grid-row:span 2;}
+    time {grid-column:2;font-size:13px;}
   }
-}
+  @media (max-width:560px) {
+    h1 {font-size:9vw;}
+    h1 span {display:block;font-size:.6em;letter-spacing:.08em;margin-bottom:.18em;}
+    .headline p {max-width:min(94%,17em);margin-top:.5em;}
+  }
+  @media (max-width:370px) { nav {gap:3vw;} .brand span {display:none;} }
 </style>

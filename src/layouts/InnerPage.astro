@@ -1,0 +1,116 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_DESCRIPTION } from '../consts';
+
+interface Props { title: string; description?: string }
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <BaseHead title={title + " | PAI's Somewhere Between"} description={description} />
+  </head>
+  <body class="inner">
+    <Header />
+    <main>
+      <div class="intro-title">
+        <svg class="sky" viewBox="0 0 180 40" fill="none" aria-hidden="true">
+          <path stroke="currentColor" stroke-width=".8" d="M2 28 Q90 13 178 28" opacity=".42"/>
+          <circle cx="15" cy="26" r="1.6" fill="currentColor"/>
+          <circle cx="165" cy="26" r="1.6" fill="currentColor"/>
+          <path fill="#aa7749" d="M94 4a14 14 0 1 0 10 19A13 13 0 0 1 94 4Z"/>
+          <path fill="currentColor" d="M55 8q0 6-5 6 5 0 5 6 0-6 5-6-5 0-5-6M120 12q0 8-6 8 6 0 6 8 0-8 6-8-6 0-6-8M136 4q0 4-3 4 3 0 3 4 0-4 3-4-3 0-3-4"/>
+        </svg>
+        <h1>{title}</h1>
+        <slot name="meta" />
+      </div>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+<style>
+  .inner {
+    --accent:#70477c;
+    --black:44,32,66;
+    --gray:99,82,114;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+    min-height:100svh;
+    color:rgb(var(--black));
+    background:#fdfaff;
+    isolation:isolate;
+  }
+  /* The light centre stays behind the text as the reader scrolls. */
+  .inner::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse 55% 82% at 50% 78%, #fffefa 0%, #fffdfaeb 38%, transparent 89%),
+      radial-gradient(ellipse 78% 62% at 0 0, #facfe1 0%, transparent 92%),
+      radial-gradient(ellipse 75% 68% at 100% 3%, #c8e4ff 0%, transparent 94%),
+      linear-gradient(144deg,#fff3f2 4%,#eee9ff 40%,#e1f2ff 65%,#ffe6f0);
+  }
+  main {
+    width:min(44rem,88%);
+    max-width:none;
+    margin:0 auto;
+    padding:clamp(1.4rem,4.5vw,4.6rem) 0 2rem;
+    font-size:clamp(17px,1.32vw,20px);
+    line-height:1.96;
+    letter-spacing:.018em;
+  }
+  .intro-title {text-align:center; padding-bottom:clamp(1.35rem,2.8vw,2.25rem); margin-bottom:clamp(1.8rem,3.6vw,3rem); position:relative;}
+  .intro-title::after {content:"";height:1px;position:absolute;inset:auto 0 0;background:linear-gradient(90deg,transparent,#9e88af 50%,transparent);}
+  .sky {display:block;width:154px;margin:0 auto 1.1rem;color:#86658f;}
+  h1 {margin:0; font-size:clamp(1.85rem,4vw,3.15rem); font-weight:500; line-height:1.3; letter-spacing:.008em; text-wrap:balance;}
+  main :global(.byline) {margin:1rem 0 0; color:#655475; font-size:.92rem; line-height:1.6; letter-spacing:.07em;}
+  main :global(.reading p) {margin:0 0 1.35em;}
+  main :global(.reading h2) {margin:1.8em 0 .65em;font-size:1.55em;}
+  main :global(.reading h3) {margin:1.7em 0 .6em;font-size:1.23em;}
+  main :global(.reading blockquote) {margin:1.4em 0; border-left:2px solid #b69ac5; font-size:1em; color:#5c4c6c;}
+  main :global(.reading pre) {overflow:auto;}
+  main :global(.reading table) {display:block;overflow-x:auto;}
+  .inner :global(:focus-visible) {outline:2px solid #804988;outline-offset:5px;}
+  .inner :global(::selection) {background:#ecd7f2;color:#2d1935;}
+  @media(max-width:620px) {
+    .sky {width:125px; margin-bottom:.85rem;}
+    .inner::before {background:linear-gradient(180deg,transparent 0%,#fffcf9d9 40%,#fffdfbd9 85%,transparent),linear-gradient(125deg,#ffd4e5,#eae5fb 43%,#ceebff 75%,#ffe7f0);}
+  }
+  /* 内页背景：浅粉、雾蓝、珍珠白 */
+.inner::before {
+  background:
+    radial-gradient(
+      ellipse at 10% 10%,
+      #fceaf2 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at 90% 20%,
+      #e8f3ff 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at 20% 90%,
+      #eef4ff 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 90% 90%,
+      #fff0f5 0%,
+      transparent 60%
+    ),
+    linear-gradient(
+      135deg,
+      #fff8fb 0%,
+      #faf9ff 50%,
+      #f5faff 100%
+    );
+}
+</style>
